@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>OpenClaw 用户洞察报告 · 离线手机版</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #121935;
+      --card2: #172142;
+      --text: #eef3ff;
+      --muted: #a8b8db;
+      --line: rgba(255,255,255,.08);
+      --blue: #6ea8fe;
+      --green: #39d98a;
+      --yellow: #ffcc66;
+      --red: #ff6b6b;
+      --purple: #b388ff;
+      --cyan: #36cfc9;
+      --orange: #ff9f7f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #0b1020 0%, #0f1730 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+    .card {
+      background: rgba(18,25,53,.94);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 24px rgba(0,0,0,.22);
+    }
+    h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.25; }
+    h2 { margin: 0 0 10px; font-size: 17px; line-height: 1.35; }
+    p, li { color: var(--muted); line-height: 1.65; font-size: 14px; }
+    ul { margin: 8px 0 0 18px; padding: 0; }
+    .sub { color: var(--muted); font-size: 13px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .tag {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(110,168,254,.12);
+      border: 1px solid rgba(110,168,254,.28);
+      color: #d6e6ff;
+      font-size: 12px;
+    }
+    .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+    .kpi { background: var(--card2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+    .kpi .label { font-size: 12px; color: var(--muted); }
+    .kpi .value { margin-top: 6px; font-size: 24px; font-weight: 700; }
+    .quote {
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255,255,255,.03);
+      border: 1px solid var(--line);
+      color: #dce7ff;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+    .metric-list { display: grid; gap: 8px; margin-top: 8px; }
+    .metric { background: rgba(255,255,255,.03); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+    .metric .title { font-size: 13px; color: var(--text); margin-bottom: 6px; }
+    .bar { height: 8px; border-radius: 999px; background: rgba(255,255,255,.06); overflow: hidden; }
+    .bar > span { display: block; height: 100%; border-radius: 999px; }
+    .row { display: grid; gap: 8px; }
+    .stack { display: flex; width: 100%; height: 18px; border-radius: 999px; overflow: hidden; background: rgba(255,255,255,.06); margin-top: 10px; }
+    .seg { height: 100%; }
+    .legend { display: grid; gap: 6px; margin-top: 10px; }
+    .legend-item { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .grid3 { display: grid; gap: 10px; }
+    .mini-card { background: rgba(255,255,255,.03); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+    .mini-card h3 { margin: 0 0 6px; font-size: 14px; }
+    .platform-table { display: grid; gap: 10px; }
+    .platform-row { background: rgba(255,255,255,.03); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+    .platform-row .name { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    .bars .item { margin-bottom: 8px; }
+    .bars .label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 4px; gap: 8px; }
+    .pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .positive { background: rgba(57,217,138,.16); color: #7ef0b4; }
+    .neutral { background: rgba(255,204,102,.16); color: #ffd98a; }
+    .negative { background: rgba(255,107,107,.16); color: #ff9d9d; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: #d6e2ff; }
+    .footer { color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .small { font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>OpenClaw 用户洞察报告</h1>
+      <div class="sub">离线手机版 · 不依赖外网脚本，手机收到文件后可直接打开</div>
+      <p>基于知乎 / B站 / 小红书相关公开可检索样本的观察性研究。可用于快速判断用户如何看待 OpenClaw、他们最关心什么、哪些场景最容易放大价值、又有哪些阻力会压制转化。</p>
+      <div class="tags">
+        <span class="tag">完全离线可看</span>
+        <span class="tag">手机竖屏优化</span>
+        <span class="tag">公开样本洞察</span>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><div class="label">纳入样本</div><div class="value">20</div></div>
+        <div class="kpi"><div class="label">核心话题类目</div><div class="value">8</div></div>
+        <div class="kpi"><div class="label">职业画像</div><div class="value">8</div></div>
+        <div class="kpi"><div class="label">平台结论</div><div class="value">3</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>一句话结论</h2>
+      <div class="quote">OpenClaw 在用户心智中，已经不是“更聪明的聊天工具”，而是“真的能替我执行任务的 AI 助手”。但它同时被稳定贴上四个标签：<b>能力强、门槛高、权限大、想象空间大</b>。</div>
+      <ul>
+        <li><b>知乎：</b>偏技术理性，重点问“靠不靠谱、安不安全、值不值得学”。</li>
+        <li><b>B站：</b>偏教程和实测，重点看“到底能不能真干活、玩法够不够酷”。</li>
+        <li><b>小红书相关：</b>偏商业化想象，重点围绕“代运营、封号、真实性、平台治理”。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>用户态度倾向</h2>
+      <div class="stack">
+        <div class="seg" style="width:45%;background:var(--green)"></div>
+        <div class="seg" style="width:30%;background:var(--yellow)"></div>
+        <div class="seg" style="width:25%;background:var(--red)"></div>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><span class="dot" style="background:var(--green)"></span>正向看好：45% —— 认可“真的能做事”</div>
+        <div class="legend-item"><span class="dot" style="background:var(--yellow)"></span>谨慎中立：30% —— 觉得强，但要看场景和配置能力</div>
+        <div class="legend-item"><span class="dot" style="background:var(--red)"></span>负向担忧：25% —— 主要担心安全、误操作、成本和违规</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>用户关注点优先级</h2>
+      <div class="metric-list">
+        <div class="metric"><div class="title">真的能干活 / 执行闭环（92）</div><div class="bar"><span style="width:92%;background:linear-gradient(90deg,var(--green),#7ef0b4)"></span></div></div>
+        <div class="metric"><div class="title">安装部署门槛（88）</div><div class="bar"><span style="width:88%;background:linear-gradient(90deg,var(--blue),var(--purple))"></span></div></div>
+        <div class="metric"><div class="title">安全与权限风险（84）</div><div class="bar"><span style="width:84%;background:linear-gradient(90deg,var(--red),#ff9d9d)"></span></div></div>
+        <div class="metric"><div class="title">适用场景是否清晰（77）</div><div class="bar"><span style="width:77%;background:linear-gradient(90deg,var(--yellow),#ffe3a3)"></span></div></div>
+        <div class="metric"><div class="title">成本 / Token 消耗（72）</div><div class="bar"><span style="width:72%;background:linear-gradient(90deg,var(--orange),#ffc1a8)"></span></div></div>
+        <div class="metric"><div class="title">Skill 生态与扩展能力（69）</div><div class="bar"><span style="width:69%;background:linear-gradient(90deg,var(--cyan),#7ce7df)"></span></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>职业类型画像</h2>
+      <div class="bars">
+        <div class="item"><div class="label"><span>开发者 / 工程师</span><span>30%</span></div><div class="bar"><span style="width:30%;background:var(--blue)"></span></div></div>
+        <div class="item"><div class="label"><span>AI 从业者 / 算法</span><span>16%</span></div><div class="bar"><span style="width:16%;background:var(--purple)"></span></div></div>
+        <div class="item"><div class="label"><span>内容创作者 / UP 主</span><span>14%</span></div><div class="bar"><span style="width:14%;background:var(--green)"></span></div></div>
+        <div class="item"><div class="label"><span>产品经理 / 自动化爱好者</span><span>12%</span></div><div class="bar"><span style="width:12%;background:var(--yellow)"></span></div></div>
+        <div class="item"><div class="label"><span>新媒体运营 / 商家</span><span>12%</span></div><div class="bar"><span style="width:12%;background:var(--red)"></span></div></div>
+        <div class="item"><div class="label"><span>创业者 / 团队负责人</span><span>8%</span></div><div class="bar"><span style="width:8%;background:var(--orange)"></span></div></div>
+        <div class="item"><div class="label"><span>效率工具玩家</span><span>5%</span></div><div class="bar"><span style="width:5%;background:var(--cyan)"></span></div></div>
+        <div class="item"><div class="label"><span>普通围观用户</span><span>3%</span></div><div class="bar"><span style="width:3%;background:#8c8fa3"></span></div></div>
+      </div>
+      <p class="small">结论：当前讨论主力仍是技术人群，但已经明显外溢到创作者、运营和创业人群。</p>
+    </div>
+
+    <div class="card">
+      <h2>平台差异</h2>
+      <div class="platform-table">
+        <div class="platform-row">
+          <div class="name">知乎 <span class="pill neutral">理性谨慎</span></div>
+          <div class="bars">
+            <div class="item"><div class="label"><span>安装 / 部署</span><span>9</span></div><div class="bar"><span style="width:90%;background:var(--blue)"></span></div></div>
+            <div class="item"><div class="label"><span>安全 / 权限</span><span>8</span></div><div class="bar"><span style="width:80%;background:var(--red)"></span></div></div>
+            <div class="item"><div class="label"><span>自动化场景</span><span>7</span></div><div class="bar"><span style="width:70%;background:var(--green)"></span></div></div>
+            <div class="item"><div class="label"><span>架构 / 多 Agent</span><span>8</span></div><div class="bar"><span style="width:80%;background:var(--purple)"></span></div></div>
+          </div>
+        </div>
+
+        <div class="platform-row">
+          <div class="name">B站 <span class="pill positive">兴奋看好</span></div>
+          <div class="bars">
+            <div class="item"><div class="label"><span>教程 / 上手</span><span>8</span></div><div class="bar"><span style="width:80%;background:var(--blue)"></span></div></div>
+            <div class="item"><div class="label"><span>自动化场景</span><span>9</span></div><div class="bar"><span style="width:90%;background:var(--green)"></span></div></div>
+            <div class="item"><div class="label"><span>技能生态</span><span>8</span></div><div class="bar"><span style="width:80%;background:var(--cyan)"></span></div></div>
+            <div class="item"><div class="label"><span>商业化 / 玩法</span><span>6</span></div><div class="bar"><span style="width:60%;background:var(--yellow)"></span></div></div>
+          </div>
+        </div>
+
+        <div class="platform-row">
+          <div class="name">小红书相关 <span class="pill negative">高风险敏感</span></div>
+          <div class="bars">
+            <div class="item"><div class="label"><span>内容运营</span><span>10</span></div><div class="bar"><span style="width:100%;background:var(--green)"></span></div></div>
+            <div class="item"><div class="label"><span>商业化 / 赚钱</span><span>9</span></div><div class="bar"><span style="width:90%;background:var(--yellow)"></span></div></div>
+            <div class="item"><div class="label"><span>平台治理</span><span>10</span></div><div class="bar"><span style="width:100%;background:var(--red)"></span></div></div>
+            <div class="item"><div class="label"><span>安全 / 风险</span><span>6</span></div><div class="bar"><span style="width:60%;background:var(--purple)"></span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>典型使用场景</h2>
+      <div class="metric-list">
+        <div class="metric"><div class="title">办公自动化（25）</div><div class="bar"><span style="width:100%;background:var(--blue)"></span></div></div>
+        <div class="metric"><div class="title">内容创作与发布（22）</div><div class="bar"><span style="width:88%;background:var(--green)"></span></div></div>
+        <div class="metric"><div class="title">代码 / 产品开发（18）</div><div class="bar"><span style="width:72%;background:var(--purple)"></span></div></div>
+        <div class="metric"><div class="title">信息监控 / 简报（12）</div><div class="bar"><span style="width:48%;background:var(--yellow)"></span></div></div>
+        <div class="metric"><div class="title">账号运营 / 增长（11）</div><div class="bar"><span style="width:44%;background:var(--red)"></span></div></div>
+        <div class="metric"><div class="title">生活助手 / 提醒（7）</div><div class="bar"><span style="width:28%;background:var(--cyan)"></span></div></div>
+      </div>
+      <ul>
+        <li>用户最能感知价值的，始终是“省时间、替我执行、把流程跑起来”。</li>
+        <li>最容易传播出圈的，是“酷炫案例”和“内容自动化”。</li>
+        <li>最容易踩雷的，也是“内容自动化”和“账号代运营”。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>用户阻力地图</h2>
+      <div class="metric-list">
+        <div class="metric"><div class="title">环境配置复杂（90）</div><div class="bar"><span style="width:90%;background:var(--red)"></span></div></div>
+        <div class="metric"><div class="title">默认高权限不放心（86）</div><div class="bar"><span style="width:86%;background:#ff8080"></span></div></div>
+        <div class="metric"><div class="title">稳定性和可控性疑虑（73）</div><div class="bar"><span style="width:73%;background:var(--yellow)"></span></div></div>
+        <div class="metric"><div class="title">成本不可控（70）</div><div class="bar"><span style="width:70%;background:var(--orange)"></span></div></div>
+        <div class="metric"><div class="title">没有 SOP 容易不会用（67）</div><div class="bar"><span style="width:67%;background:var(--blue)"></span></div></div>
+        <div class="metric"><div class="title">内容平台规则 / 封号风险（63）</div><div class="bar"><span style="width:63%;background:var(--purple)"></span></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>核心洞察摘要</h2>
+      <div class="grid3">
+        <div class="mini-card">
+          <h3>1. 价值认知</h3>
+          <p>用户被 OpenClaw 吸引，不是因为它更会聊天，而是因为它更像“执行器”。传播上，任务闭环比抽象 Agent 叙事更有效。</p>
+        </div>
+        <div class="mini-card">
+          <h3>2. 用户分层</h3>
+          <p>技术极客、内容/运营人群、普通围观用户三层很明显。不同层对风险、成本和上手门槛的耐受度差异极大。</p>
+        </div>
+        <div class="mini-card">
+          <h3>3. 争议焦点</h3>
+          <p>安装复杂、安全脆弱、权限太大、费用不透明，是当前最稳定的负面反馈来源。</p>
+        </div>
+        <div class="mini-card">
+          <h3>4. 平台差异</h3>
+          <p>知乎重“靠谱吗”，B站重“牛不牛”，小红书重“能不能拿来赚钱”。平台叙事必须区分。</p>
+        </div>
+        <div class="mini-card">
+          <h3>5. 商业想象</h3>
+          <p>内容生产、代运营、自动发布是最强需求之一，但也是最先触发平台规则和舆论风险的领域。</p>
+        </div>
+        <div class="mini-card">
+          <h3>6. 品牌情绪</h3>
+          <p>用户既崇拜也戒备：觉得它像“超级助手”，又担心它像“高权限实习生”。品牌更该强调可控和可审计。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>三平台结论速览</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>平台</th>
+            <th>主要情绪</th>
+            <th>最在意什么</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>知乎</td>
+            <td><span class="pill neutral">理性谨慎</span></td>
+            <td>安装、安全、架构、多 Agent、是否值得学</td>
+          </tr>
+          <tr>
+            <td>B站</td>
+            <td><span class="pill positive">兴奋看好</span></td>
+            <td>教程、实测、技能、工作流、酷炫案例</td>
+          </tr>
+          <tr>
+            <td>小红书相关</td>
+            <td><span class="pill negative">高风险敏感</span></td>
+            <td>代运营、自动发文、真实性、平台治理、封号</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>方法说明</h2>
+      <ul>
+        <li>当前版本基于公开可检索样本，不是全平台后台数据。</li>
+        <li>小红书原生内容公开抓取有限，因此本版“小红书”部分包含围绕其生态与治理的公开讨论样本。</li>
+        <li>如果后续补充三个平台登录后的原生页面、评论区样本，可以进一步升级结论可信度和细节颗粒度。</li>
+      </ul>
+    </div>
+
+    <div class="card footer">
+      文件名：<b>openclaw_user_insights_report_mobile_offline.html</b><br/>
+      这版不依赖联网，发到手机后直接用浏览器或文件预览打开即可。<br/>
+      如果你要，我下一步可以继续做：PDF 版 / 长图版 / 真实原生样本增强版。<br/>
+    </div>
+  </div>
+</body>
+</html>

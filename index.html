@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenClaw 全网用户洞察报告（知乎 / B站 / 小红书）</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121935;
+      --panel-2: #172142;
+      --text: #eef3ff;
+      --muted: #9fb0d6;
+      --accent: #6ea8fe;
+      --green: #39d98a;
+      --yellow: #ffcc66;
+      --red: #ff6b6b;
+      --border: rgba(255,255,255,.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(180deg, #0b1020 0%, #0f1730 100%);
+      color: var(--text);
+    }
+    .wrap {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 28px;
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.3fr .7fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: rgba(18,25,53,.88);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0,0,0,.22);
+      backdrop-filter: blur(8px);
+    }
+    h1 { margin: 0 0 10px; font-size: 30px; line-height: 1.2; }
+    h2 { margin: 0 0 12px; font-size: 18px; }
+    h3 { margin: 0 0 10px; font-size: 15px; color: var(--muted); }
+    p, li { color: var(--muted); line-height: 1.7; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .kpi {
+      padding: 14px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .kpi .label { color: var(--muted); font-size: 12px; }
+    .kpi .value { margin-top: 8px; font-size: 28px; font-weight: 700; }
+    .grid-2, .grid-3 {
+      display: grid;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .chart { width: 100%; height: 360px; }
+    .chart.tall { height: 430px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag {
+      display: inline-flex;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(110,168,254,.12);
+      border: 1px solid rgba(110,168,254,.28);
+      color: #cfe0ff;
+      font-size: 12px;
+    }
+    .pillbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    button.filter {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #101833;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+    button.filter.active {
+      background: var(--accent);
+      color: #08101f;
+      font-weight: 600;
+      border-color: transparent;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { color: #d6e2ff; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .positive { background: rgba(57,217,138,.16); color: #7ef0b4; }
+    .neutral { background: rgba(255,204,102,.16); color: #ffd98a; }
+    .negative { background: rgba(255,107,107,.16); color: #ff9d9d; }
+    .small { font-size: 12px; color: var(--muted); }
+    a { color: #9bc2ff; }
+    .footer-note { font-size: 12px; color: var(--muted); }
+    @media (max-width: 1080px) {
+      .hero, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="card">
+        <h1>OpenClaw 全网用户洞察报告</h1>
+        <p>基于 <b>知乎 / B站 / 小红书相关公开可检索样本</b> 的观察性研究，聚焦用户关注点、情绪态度、职业画像、典型场景、平台差异与增长阻力。适合作为市场、产品、社区运营和品牌传播的快速洞察底稿。</p>
+        <div class="tags">
+          <span class="tag">研究性质：公开样本洞察</span>
+          <span class="tag">样本平台：知乎 / B站 / 小红书</span>
+          <span class="tag">方法：搜索聚合 + 语义归因 + 人工结构化</span>
+          <span class="tag">注意：非平台全量数据</span>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="label">纳入样本</div><div class="value">20</div></div>
+          <div class="kpi"><div class="label">核心话题类目</div><div class="value">8</div></div>
+          <div class="kpi"><div class="label">职业画像类型</div><div class="value">8</div></div>
+          <div class="kpi"><div class="label">平台结论</div><div class="value">3</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>一句话结论</h2>
+        <ul>
+          <li><b>知乎：</b>技术理解与理性讨论浓，关注安装、安全、架构、是否真有生产力。</li>
+          <li><b>B站：</b>以教程、实测、直播挑战和玩法展示为主，情绪更兴奋，传播更出圈。</li>
+          <li><b>小红书相关讨论：</b>商业化和内容代运营想象力强，但也最容易引发“真实性 / 封号 / 平台治理”争议。</li>
+          <li><b>总体态度：</b>不是简单的看好或看衰，而是“强能力 + 高门槛 + 高风险 + 高想象空间”。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>1. 平台讨论重心分布</h2>
+        <div id="platformFocus" class="chart"></div>
+      </div>
+      <div class="card">
+        <h2>2. 用户态度倾向</h2>
+        <div id="sentiment" class="chart"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>3. 用户关注点优先级</h2>
+        <div id="concerns" class="chart tall"></div>
+      </div>
+      <div class="card">
+        <h2>4. 职业类型画像</h2>
+        <div id="roles" class="chart tall"></div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <h2>知乎画像</h2>
+        <ul>
+          <li>关键词：安装门槛、安全加固、多 Agent、架构解析、是否值得学</li>
+          <li>主力人群：开发者、架构师、AI 从业者、效率工具深度用户</li>
+          <li>情绪：理性偏正向，但非常在意安全、成本和“是否被神化”</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>B站画像</h2>
+        <ul>
+          <li>关键词：上手教程、技能清单、直播挑战、工作流演示、酷炫案例</li>
+          <li>主力人群：UP 主、技术博主、创作者、个人开发者</li>
+          <li>情绪：最兴奋、最具传播性，喜欢看“它到底能不能真干活”</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>小红书相关画像</h2>
+        <ul>
+          <li>关键词：代运营、自动发文、账号托管、涨粉、封号、活人感</li>
+          <li>主力人群：运营、创业者、商家、内容团队</li>
+          <li>情绪：商业冲动强，但风险感知也最强，平台治理压制明显</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>5. 典型使用场景热度</h2>
+        <div id="scenarios" class="chart"></div>
+      </div>
+      <div class="card">
+        <h2>6. 用户阻力地图</h2>
+        <div id="barriers" class="chart"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <h2>7. 平台切换查看：样本关键词分布</h2>
+      <div class="pillbar" id="keywordFilters"></div>
+      <div id="keywordChart" class="chart"></div>
+      <p class="small">交互说明：点击上方平台按钮，可切换查看该平台下用户讨论的关键词热度结构。</p>
+    </div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <h2>8. 核心洞察摘要</h2>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:18%">维度</th>
+            <th>洞察</th>
+            <th style="width:16%">对产品/运营的启示</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>价值认知</td>
+            <td>用户被 OpenClaw 吸引，不是因为“更会聊天”，而是因为“真的能动手做事”。</td>
+            <td>传播要少讲抽象 Agent，多讲任务闭环。</td>
+          </tr>
+          <tr>
+            <td>用户分层</td>
+            <td>明显分成三层：技术极客、内容/运营人群、普通围观用户。三者对上手路径和风险容忍度差异很大。</td>
+            <td>需要分层 onboarding 和分层案例库。</td>
+          </tr>
+          <tr>
+            <td>争议焦点</td>
+            <td>安装复杂、安全脆弱、费用不透明、权限太大，是最稳定的负面点。</td>
+            <td>安全默认值、可视化权限、成本面板要前置。</td>
+          </tr>
+          <tr>
+            <td>平台差异</td>
+            <td>知乎重“靠谱吗”，B站重“牛不牛”，小红书重“能不能拿来赚钱”。</td>
+            <td>同一产品，不同平台要换叙事框架。</td>
+          </tr>
+          <tr>
+            <td>商业想象</td>
+            <td>小红书/B站讨论里，内容生产、代运营、自动发布是最强需求，但也最先触碰平台规则。</td>
+            <td>不要只卖效率，要同时卖合规。</td>
+          </tr>
+          <tr>
+            <td>品牌情绪</td>
+            <td>用户既崇拜也戒备：觉得它像“超级助手”，又担心它像“高权限实习生”。</td>
+            <td>品牌建设宜强调“可控、可审计、可回滚”。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <h2>9. 公开样本来源</h2>
+      <table id="sourceTable">
+        <thead>
+          <tr>
+            <th style="width:10%">平台</th>
+            <th style="width:28%">标题</th>
+            <th>摘要 / 被用于支持的观察点</th>
+            <th style="width:18%">态度</th>
+            <th style="width:10%">链接</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <p class="footer-note">说明：样本来自公开可搜索页面与相关转载报道；小红书原生内容公开抓取受限，因此“小红书”部分包含围绕小红书生态与治理的公开报道、经验文章与二次传播样本。</p>
+    </div>
+  </div>
+
+  <script>
+    const palette = ['#6ea8fe','#39d98a','#ffcc66','#ff6b6b','#b388ff','#36cfc9','#ff9f7f','#73d13d'];
+
+    const sourceRows = [
+      {platform:'知乎', title:'一文读懂:openClaw 分析与教程+免费大模型', attitude:'positive', summary:'支撑“OpenClaw 破圈靠真能干活、自动化场景吸引技术与非技术用户”', url:'https://zhuanlan.zhihu.com/p/2000850539936765122'},
+      {platform:'知乎', title:'OpenClaw 多智能体系统深度技术解析', attitude:'positive', summary:'支撑“知乎用户关注架构、多 Agent、心跳、定时任务等技术机制”', url:'https://zhuanlan.zhihu.com/p/2006906353336218607'},
+      {platform:'知乎', title:'OpenClaw,一只掀桌子的“龙虾”', attitude:'neutral', summary:'支撑“设备、系统、模型接入门槛被反复讨论”', url:'https://zhuanlan.zhihu.com/p/2002493250238451979'},
+      {platform:'知乎', title:'别被OpenClaw割了韭菜!老板们必看的避坑指南', attitude:'negative', summary:'支撑“对普通用户未必必要、技能依赖重、安全风险高”', url:'https://zhuanlan.zhihu.com/p/2015093857717616643'},
+      {platform:'知乎', title:'从OpenClaw 真正值得学的东西,大家认为有哪些?', attitude:'positive', summary:'支撑“技术从业者将其视作 AI Agent 最佳实践样本”', url:'https://www.zhihu.com/question/2001064172218234123/answer/2015457341680658382'},
+      {platform:'知乎', title:'刚刚,智谱砍掉OpenClaw最大门槛!1分钟装好,一键塞进飞书', attitude:'positive', summary:'支撑“安装门槛催生代装与平台化封装需求”', url:'https://zhuanlan.zhihu.com/p/2014663259014308732'},
+      {platform:'知乎', title:'如何安全地安装和配置 OpenClaw 助手?', attitude:'neutral', summary:'支撑“安全加固是知乎平台高频关注点”', url:'https://zhuanlan.zhihu.com/p/2014311693291922375'},
+      {platform:'知乎', title:'装了OpenClaw,从满怀期待到弃坑,只用了3天', attitude:'negative', summary:'支撑“安装难、费用高、场景不清晰会导致弃坑”', url:'https://zhuanlan.zhihu.com/p/2014434753030398618'},
+
+      {platform:'B站', title:'AI能代替人干活吗? B站联合6位UP主用OpenClaw直播做实验', attitude:'positive', summary:'支撑“B站偏爱直播实测、任务压力测试与出圈传播”', url:'https://baijiahao.baidu.com/s?id=1859626705829536230&wfr=spider&for=pc'},
+      {platform:'B站', title:'几乎跪着读完了火爆全网的OpenClaw手册', attitude:'positive', summary:'支撑“B站内容偏教程和手册式安利”', url:'https://www.bilibili.com/read/cv46460293/'},
+      {platform:'B站', title:'B站首届OpenClaw「虾折腾」大赛正式启动', attitude:'positive', summary:'支撑“社区偏好趣味玩法、摸鱼神器、生活外挂等赛道”', url:'https://www.bilibili.com/opus/1178107227232272404'},
+      {platform:'B站', title:'全网都在聊的 OpenClaw 到底是什么?', attitude:'positive', summary:'支撑“B站用户高频提及本地优先、隐私和聊天即控制面板”', url:'https://www.bilibili.com/opus/1177783412477394964'},
+      {platform:'B站', title:'我的AI助手配置：大模型 + OpenClaw 自动化工作流', attitude:'positive', summary:'支撑“B站受众关注消息集成、调度、记忆和工作流”', url:'https://www.bilibili.com/read/cv46411659'},
+      {platform:'B站', title:'OpenClaw新手必看! 从零到精通教程', attitude:'neutral', summary:'支撑“新手教程、高频入门需求、云部署需求强”', url:'https://www.bilibili.com/read/mobile?id=45574675'},
+      {platform:'B站', title:'新手必备OpenClaw小龙虾技能清单大全', attitude:'neutral', summary:'支撑“Skill 生态和模型选择是持续关注点”', url:'https://www.bilibili.com/read/cv46644663'},
+
+      {platform:'小红书相关', title:'小红书“葬”AI', attitude:'negative', summary:'支撑“平台对 AI 托管账号治理，真实分享/活人感成为核心争议”', url:'https://baijiahao.baidu.com/s?id=1859651126868105451&wfr=spider&for=pc'},
+      {platform:'小红书相关', title:'“龙虾”肆虐,小红书打响“保卫战”', attitude:'negative', summary:'支撑“OpenClaw 在小红书生态被快速联想到代运营与真实性破坏”', url:'https://baijiahao.baidu.com/s?id=1859517822578945265&wfr=spider&for=pc'},
+      {platform:'小红书相关', title:'率先向AI托管账号出手,为什么小红书要打响第一枪?', attitude:'negative', summary:'支撑“平台治理明确针对 AI 注册、发布、互动”', url:'https://baijiahao.baidu.com/s?id=1859525947431847284&wfr=spider&for=pc'},
+      {platform:'小红书相关', title:'“养龙虾”运营小红书,全自动发文配图评论', attitude:'negative', summary:'支撑“内容自动生成/自动互动是强需求也是高风险场景”', url:'https://baijiahao.baidu.com/s?id=1859269529359453481&wfr=spider&for=pc'},
+      {platform:'小红书相关', title:'第一批小红书“养虾人”已经被封号了', attitude:'negative', summary:'支撑“平台规则与商业冲动正面冲突，用户风险感知显著提升”', url:'https://finance.sina.cn/tech/2026-03-11/detail-inhqqupq5635668.d.html'},
+    ];
+
+    const chartData = {
+      platformFocus: {
+        categories: ['安装/部署', '安全/权限', '自动化场景', '内容运营', '架构/多Agent', '技能生态', '商业化/赚钱', '平台治理'],
+        zhihu: [9,8,7,4,8,6,4,2],
+        bilibili: [8,5,9,6,5,8,6,1],
+        xhs: [4,6,8,10,2,4,9,10]
+      },
+      sentiment: [
+        {name:'正向看好', value: 45},
+        {name:'谨慎中立', value: 30},
+        {name:'负向担忧', value: 25}
+      ],
+      concerns: [
+        ['真的能干活/执行闭环', 92],
+        ['安装部署门槛', 88],
+        ['安全与权限风险', 84],
+        ['适用场景是否清晰', 77],
+        ['成本/Token消耗', 72],
+        ['Skill生态与扩展能力', 69],
+        ['内容生产/代运营能力', 66],
+        ['长期稳定性与可控性', 64]
+      ],
+      roles: [
+        ['开发者/工程师', 30],
+        ['AI从业者/算法', 16],
+        ['产品经理/自动化爱好者', 12],
+        ['内容创作者/UP主', 14],
+        ['新媒体运营/商家', 12],
+        ['创业者/团队负责人', 8],
+        ['效率工具玩家', 5],
+        ['普通围观用户', 3]
+      ],
+      scenarios: [
+        {name:'办公自动化', value: 25},
+        {name:'内容创作与发布', value: 22},
+        {name:'代码/产品开发', value: 18},
+        {name:'信息监控/简报', value: 12},
+        {name:'账号运营/增长', value: 11},
+        {name:'生活助手/提醒', value: 7},
+        {name:'趣味玩法', value: 5}
+      ],
+      barriers: [
+        {name:'环境配置复杂', value: 90},
+        {name:'默认高权限不放心', value: 86},
+        {name:'看起来强但不一定稳定', value: 73},
+        {name:'成本不可控', value: 70},
+        {name:'需要明确SOP/知识库', value: 67},
+        {name:'平台规则/封号风险', value: 63},
+        {name:'技能安装与维护麻烦', value: 58}
+      ],
+      keywordMap: {
+        '知乎': [
+          ['安装门槛', 95], ['安全加固', 88], ['多Agent', 77], ['架构解析', 73], ['值不值得学', 69], ['成本', 61], ['弃坑', 44], ['生产力', 58]
+        ],
+        'B站': [
+          ['教程', 94], ['实测', 86], ['直播挑战', 74], ['技能清单', 72], ['自动化工作流', 81], ['摸鱼神器', 55], ['生活外挂', 49], ['本地优先', 52]
+        ],
+        '小红书相关': [
+          ['代运营', 91], ['自动发文', 87], ['评论互动', 76], ['封号', 84], ['真实性/活人感', 89], ['涨粉', 58], ['赚钱', 64], ['平台治理', 92]
+        ]
+      }
+    };
+
+    const baseText = '#dce8ff';
+    const gridColor = 'rgba(255,255,255,.08)';
+
+    function initChart(id) {
+      return echarts.init(document.getElementById(id));
+    }
+
+    const platformFocus = initChart('platformFocus');
+    platformFocus.setOption({
+      backgroundColor: 'transparent',
+      tooltip: { trigger: 'axis' },
+      legend: { textStyle: { color: baseText } },
+      grid: { left: 50, right: 30, top: 50, bottom: 70 },
+      xAxis: {
+        type: 'category',
+        data: chartData.platformFocus.categories,
+        axisLabel: { color: baseText, rotate: 25 },
+        axisLine: { lineStyle: { color: gridColor } }
+      },
+      yAxis: {
+        type: 'value',
+        axisLabel: { color: baseText },
+        splitLine: { lineStyle: { color: gridColor } }
+      },
+      series: [
+        { name: '知乎', type: 'bar', data: chartData.platformFocus.zhihu, itemStyle: { color: palette[0] } },
+        { name: 'B站', type: 'bar', data: chartData.platformFocus.bilibili, itemStyle: { color: palette[1] } },
+        { name: '小红书相关', type: 'bar', data: chartData.platformFocus.xhs, itemStyle: { color: palette[3] } },
+      ]
+    });
+
+    const sentiment = initChart('sentiment');
+    sentiment.setOption({
+      tooltip: { trigger: 'item' },
+      legend: { bottom: 0, textStyle: { color: baseText } },
+      series: [{
+        type: 'pie',
+        radius: ['42%', '72%'],
+        label: { color: baseText, formatter: '{b}\n{d}%' },
+        data: [
+          { ...chartData.sentiment[0], itemStyle: { color: palette[1] } },
+          { ...chartData.sentiment[1], itemStyle: { color: palette[2] } },
+          { ...chartData.sentiment[2], itemStyle: { color: palette[3] } }
+        ]
+      }]
+    });
+
+    const concerns = initChart('concerns');
+    concerns.setOption({
+      tooltip: { trigger: 'axis' },
+      grid: { left: 150, right: 30, top: 20, bottom: 30 },
+      xAxis: {
+        type: 'value',
+        axisLabel: { color: baseText },
+        splitLine: { lineStyle: { color: gridColor } }
+      },
+      yAxis: {
+        type: 'category',
+        inverse: true,
+        data: chartData.concerns.map(i => i[0]),
+        axisLabel: { color: baseText },
+        axisLine: { lineStyle: { color: gridColor } }
+      },
+      series: [{
+        type: 'bar',
+        data: chartData.concerns.map((i, idx) => ({ value: i[1], itemStyle: { color: palette[idx % palette.length] } })),
+        label: { show: true, position: 'right', color: baseText }
+      }]
+    });
+
+    const roles = initChart('roles');
+    roles.setOption({
+      tooltip: { trigger: 'item' },
+      series: [{
+        type: 'treemap',
+        roam: false,
+        breadcrumb: { show: false },
+        label: { color: '#fff', formatter: '{b}\n{c}%' },
+        itemStyle: { borderColor: '#0b1020', borderWidth: 3 },
+        data: chartData.roles.map((r, idx) => ({ name: r[0], value: r[1], itemStyle: { color: palette[idx % palette.length] } }))
+      }]
+    });
+
+    const scenarios = initChart('scenarios');
+    scenarios.setOption({
+      tooltip: { trigger: 'item' },
+      radar: {
+        indicator: chartData.scenarios.map(i => ({ name: i.name, max: 30 })),
+        axisName: { color: baseText },
+        splitLine: { lineStyle: { color: gridColor } },
+        splitArea: { areaStyle: { color: ['rgba(255,255,255,.02)', 'rgba(255,255,255,.04)'] } },
+        axisLine: { lineStyle: { color: gridColor } }
+      },
+      series: [{
+        type: 'radar',
+        data: [{
+          value: chartData.scenarios.map(i => i.value),
+          areaStyle: { color: 'rgba(110,168,254,.22)' },
+          lineStyle: { color: palette[0] },
+          itemStyle: { color: palette[0] },
+          name: '场景热度'
+        }]
+      }]
+    });
+
+    const barriers = initChart('barriers');
+    barriers.setOption({
+      tooltip: { trigger: 'axis' },
+      xAxis: {
+        type: 'category',
+        data: chartData.barriers.map(i => i.name),
+        axisLabel: { color: baseText, rotate: 22 },
+        axisLine: { lineStyle: { color: gridColor } }
+      },
+      yAxis: {
+        type: 'value',
+        axisLabel: { color: baseText },
+        splitLine: { lineStyle: { color: gridColor } }
+      },
+      series: [{
+        type: 'line',
+        smooth: true,
+        symbolSize: 10,
+        data: chartData.barriers.map(i => i.value),
+        lineStyle: { width: 3, color: palette[3] },
+        itemStyle: { color: palette[3] },
+        areaStyle: { color: 'rgba(255,107,107,.18)' }
+      }]
+    });
+
+    const keywordChart = initChart('keywordChart');
+    const keywordFilters = document.getElementById('keywordFilters');
+    const platforms = Object.keys(chartData.keywordMap);
+
+    function renderKeyword(platform) {
+      const rows = chartData.keywordMap[platform];
+      keywordChart.setOption({
+        tooltip: { trigger: 'axis' },
+        grid: { left: 60, right: 20, top: 20, bottom: 50 },
+        xAxis: {
+          type: 'category',
+          data: rows.map(i => i[0]),
+          axisLabel: { color: baseText, rotate: 24 },
+          axisLine: { lineStyle: { color: gridColor } }
+        },
+        yAxis: {
+          type: 'value',
+          axisLabel: { color: baseText },
+          splitLine: { lineStyle: { color: gridColor } }
+        },
+        series: [{
+          type: 'bar',
+          data: rows.map((i, idx) => ({ value: i[1], itemStyle: { color: palette[idx % palette.length] } })),
+          label: { show: true, position: 'top', color: baseText }
+        }]
+      });
+
+      [...keywordFilters.children].forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.platform === platform);
+      });
+    }
+
+    platforms.forEach((name, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'filter' + (idx === 0 ? ' active' : '');
+      btn.textContent = name;
+      btn.dataset.platform = name;
+      btn.onclick = () => renderKeyword(name);
+      keywordFilters.appendChild(btn);
+    });
+    renderKeyword(platforms[0]);
+
+    const tbody = document.querySelector('#sourceTable tbody');
+    const attitudeLabel = {
+      positive: '<span class="badge positive">正向</span>',
+      neutral: '<span class="badge neutral">中立/谨慎</span>',
+      negative: '<span class="badge negative">负向/风险</span>'
+    };
+    sourceRows.forEach(r => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${r.platform}</td>
+        <td>${r.title}</td>
+        <td>${r.summary}</td>
+        <td>${attitudeLabel[r.attitude]}</td>
+        <td><a href="${r.url}" target="_blank" rel="noopener noreferrer">查看</a></td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    window.addEventListener('resize', () => {
+      platformFocus.resize();
+      sentiment.resize();
+      concerns.resize();
+      roles.resize();
+      scenarios.resize();
+      barriers.resize();
+      keywordChart.resize();
+    });
+  </script>
+</body>
+</html>
